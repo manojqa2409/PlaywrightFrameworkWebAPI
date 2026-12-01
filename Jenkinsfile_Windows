@@ -112,7 +112,7 @@ pipeline {
                         if exist reporting-labs rmdir /s /q reporting-labs
                     '''
                     withCredentials([
-                        usernamePassword(credentialsId: 'dev-credentials',
+                        usernamePassword(credentialsId: 'dev-cred',
                             usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD'),
                         string(credentialsId: 'api-token', variable: 'API_TOKEN'),
                         string(credentialsId: 'oauth-client-id', variable: 'OAUTH_CLIENT_ID'),
@@ -187,7 +187,7 @@ pipeline {
                         if exist reporting-labs rmdir /s /q reporting-labs
                     '''
                     withCredentials([
-                        usernamePassword(credentialsId: 'qa-credentials',
+                        usernamePassword(credentialsId: 'qa-cred',
                             usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD'),
                         string(credentialsId: 'api-token', variable: 'API_TOKEN'),
                         string(credentialsId: 'oauth-client-id', variable: 'OAUTH_CLIENT_ID'),
@@ -262,7 +262,7 @@ pipeline {
                         if exist reporting-labs rmdir /s /q reporting-labs
                     '''
                     withCredentials([
-                        usernamePassword(credentialsId: 'stage-credentials',
+                        usernamePassword(credentialsId: 'stage-cred',
                             usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD'),
                         string(credentialsId: 'api-token', variable: 'API_TOKEN'),
                         string(credentialsId: 'oauth-client-id', variable: 'OAUTH_CLIENT_ID'),
@@ -345,7 +345,7 @@ pipeline {
                         if exist reporting-labs rmdir /s /q reporting-labs
                     '''
                     withCredentials([
-                        usernamePassword(credentialsId: 'prod-credentials',
+                        usernamePassword(credentialsId: 'prod-cred',
                             usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD'),
                         string(credentialsId: 'api-token', variable: 'API_TOKEN'),
                         string(credentialsId: 'oauth-client-id', variable: 'OAUTH_CLIENT_ID'),

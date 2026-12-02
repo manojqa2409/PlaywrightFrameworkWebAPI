@@ -1,0 +1,75 @@
+URL: https://gorest.co.in/public/v2/users
+Status: 200 Response: [
+  {
+    id: 8726642,
+    name: 'manoj',
+    email: 'manoj1796217564380@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726640,
+    name: 'apiautomation-update',
+    email: 'apiautomation_1796217562274@gmail.com',
+    gender: 'male',
+    status: 'inactive'
+  },
+  {
+    id: 8726639,
+    name: 'apiautomation',
+    email: 'apiautomation_1796217561811@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726604,
+    name: 'manoj',
+    email: 'manoj1796208930952@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726602,
+    name: 'apiautomation-update',
+    email: 'apiautomation_1796208928860@gmail.com',
+    gender: 'male',
+    status: 'inactive'
+  },
+  {
+    id: 8726601,
+    name: 'apiautomation',
+    email: 'apiautomation_1796208928452@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726526,
+    name: 'manoj',
+    email: 'manoj1796199865557@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726524,
+    name: 'apiautomation-update',
+    email: 'apiautomation_1796199864383@gmail.com',
+    gender: 'male',
+    status: 'inactive'
+  },
+  {
+    id: 8726523,
+    name: 'apiautomation',
+    email: 'apiautomation_1796199863834@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8726477,
+    name: 'apiautomation-update',
+    email: 'apiautomation_1796197402765@gmail.com',
+    gender: 'male',
+    status: 'inactive'
+  }
+]
+Content-Type: application/json; charset=utf-8
+Response Body: [{"id":8726642,"name":"manoj","email":"manoj1796217564380@gmail.com","gender":"male","status":"active"},{"id":8726640,"name":"apiautomation-update","email":"apiautomation_1796217562274@gmail.com","gender":"male","status":"inactive"},{"id":8726639,"name":"apiautomation","email":"apiautomation_1796217561811@gmail.com","gender":"male","status":"active"},{"id":8726604,"name":"manoj","email":"manoj1796208930952@gmail.com","gender":"male","status":"active"},{"id":8726602,"name":"apiautomation-update",

@@ -83,7 +83,7 @@ jobs:
           retention-days: 1
 
       # Per-shard reportingLabs report (index.html + report.pdf + report.json — the JSON is what the merge reads)
-      - name: Upload shard reportingLabs report
+      - name: Upload shard ReportingLabs report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -160,19 +160,19 @@ jobs:
 
       # ─── MERGE REPORTINGLABS REPORT ────────────────────
       # if: always() so this still runs when an Allure step above fails
-      - name: Download all reportingLabs reports
+      - name: Download all Reporting Labs reports
         if: always()
         uses: actions/download-artifact@v4
         with:
           path: all-reporting-labs           # one subfolder per shard: all-reporting-labs/reporting-labs-shard-1/ ...
           pattern: reporting-labs-shard-*
 
-      - name: Merge reportingLabs report
+      - name: Merge Reporting Labs report
         if: always()
         # @latest: one Timeline row per worker of every shard (0.6.14+), whatever version package-lock.json has
         run: npx --yes reporting-labs@latest merge ./all-reporting-labs -o merged-reporting-labs
 
-      - name: Upload merged reportingLabs report
+      - name: Upload merged Reporting Labs report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -208,8 +208,8 @@ jobs:
           cp -r merged-reports/merged-allure-report/         "$RUN_DIR/allure/" 2>/dev/null || true
           cp -r merged-reports/merged-reporting-labs-report/ "$RUN_DIR/rlabs/"  2>/dev/null || true
 
-          # Result line for the landing page, from the merged reportingLabs report.json
-          SUMMARY="No reportingLabs result"
+          # Result line for the landing page, from the merged Reporting Labs report.json
+          SUMMARY="No Reporting Labs result"
           if [ -f "$RUN_DIR/rlabs/report.json" ]; then
             SUMMARY=$(jq -r '[.tests[].outcome] as $o
               | "\($o | length) tests · \([$o[] | select(. == "passed")] | length) passed · \([$o[] | select(. == "failed")] | length) failed · \([$o[] | select(. == "flaky")] | length) flaky · \([$o[] | select(. == "skipped")] | length) skipped"' \
@@ -237,12 +237,12 @@ jobs:
           </head>
           <body>
             <div class="container">
-              <h1>Sharded Playwright run</h1>
+              <h1>Sharded Playwright Execution Result</h1>
               <p class="meta">Run ID: ${{ github.run_id }} · ${{ inputs.shards }} shards · Branch: ${{ github.ref_name }} · $(date +'%d %b %Y, %I:%M %p UTC')</p>
               <div class="card">
                 <p class="result">${SUMMARY}</p>
                 <div class="links">
-                  <a class="btn rlabs" href="rlabs/index.html">reportingLabs</a>
+                  <a class="btn rlabs" href="rlabs/index.html">Reporting Labs</a>
                   <a class="btn html" href="html/index.html">Playwright HTML</a>
                   <a class="btn allure" href="allure/index.html">Allure</a>
                 </div>
@@ -268,7 +268,7 @@ jobs:
             echo "### Test reports"
             echo ""
             echo "- [All reports for this run](${REPORT_URL}/index.html)"
-            echo "- [reportingLabs](${REPORT_URL}/rlabs/index.html)"
+            echo "- [ReportingLabs](${REPORT_URL}/rlabs/index.html)"
             echo "- [Playwright HTML](${REPORT_URL}/html/index.html)"
             echo "- [Allure](${REPORT_URL}/allure/index.html)"
             echo ""

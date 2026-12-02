@@ -10,6 +10,11 @@ node_modules/
 /allure-results/
 /reports/
 /reporting-labs/
+/*-results/
+/*-reports/
+/*-shard*/
+/*merged*/
+
 
 
 

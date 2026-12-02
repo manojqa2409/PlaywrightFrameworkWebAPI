@@ -208,13 +208,25 @@ jobs:
           cp -r merged-reports/merged-allure-report/         "$RUN_DIR/allure/" 2>/dev/null || true
           cp -r merged-reports/merged-reporting-labs-report/ "$RUN_DIR/rlabs/"  2>/dev/null || true
 
-          # Result line for the landing page, from the merged Reporting Labs report.json
-          SUMMARY="No Reporting Labs result"
+          # Counts from the merged Reporting Labs report.json
+          TOTAL=0; PASSED=0; FAILED=0; FLAKY=0; SKIPPED=0
           if [ -f "$RUN_DIR/rlabs/report.json" ]; then
-            SUMMARY=$(jq -r '[.tests[].outcome] as $o
-              | "\($o | length) tests · \([$o[] | select(. == "passed")] | length) passed · \([$o[] | select(. == "failed")] | length) failed · \([$o[] | select(. == "flaky")] | length) flaky · \([$o[] | select(. == "skipped")] | length) skipped"' \
-              "$RUN_DIR/rlabs/report.json")
+            read TOTAL PASSED FAILED FLAKY SKIPPED < <(jq -r '[.tests[].outcome] as $o
+              | [($o|length),
+                 ([$o[]|select(.=="passed")]|length),
+                 ([$o[]|select(.=="failed")]|length),
+                 ([$o[]|select(.=="flaky")]|length),
+                 ([$o[]|select(.=="skipped")]|length)] | @tsv' "$RUN_DIR/rlabs/report.json")
           fi
+          EXECUTED=$((TOTAL - SKIPPED))
+          if [ "$EXECUTED" -gt 0 ]; then PASS_RATE=$((100 * (PASSED + FLAKY) / EXECUTED)); else PASS_RATE=0; fi
+          if [ "${{ needs.test.result }}" = "success" ] && [ "$FAILED" -eq 0 ]; then
+            STATUS_TEXT="PASSED"; STATUS_COLOR="#15803d"
+          else
+            STATUS_TEXT="FAILED"; STATUS_COLOR="#b91c1c"
+          fi
+          RUN_DATE=$(date +'%d %b %Y, %I:%M %p UTC')
+          RUN_LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
           cat > "$RUN_DIR/index.html" <<INDEXPAGE
           <!DOCTYPE html>
@@ -222,32 +234,54 @@ jobs:
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Sharded run ${{ github.run_id }}</title>
-            <style>
-              body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 32px 16px; background: #f5f6f8; color: #1d2433; }
-              .container { max-width: 720px; margin: 0 auto; }
-              h1 { font-size: 24px; margin: 0 0 6px; }
-              .meta { color: #5b6475; font-size: 14px; margin: 0 0 24px; }
-              .card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-              .result { font-size: 15px; margin: 0 0 16px; }
-              .links { display: flex; flex-wrap: wrap; gap: 10px; }
-              .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
-              .rlabs { background: #1d4ed8; } .html { background: #2d7d46; } .allure { background: #c2410c; }
-            </style>
+            <title>Sharded run ${{ github.run_id }} - ${STATUS_TEXT}</title>
           </head>
-          <body>
-            <div class="container">
-              <h1>Sharded Playwright Execution Result</h1>
-              <p class="meta">Run ID: ${{ github.run_id }} · ${{ inputs.shards }} shards · Branch: ${{ github.ref_name }} · $(date +'%d %b %Y, %I:%M %p UTC')</p>
-              <div class="card">
-                <p class="result">${SUMMARY}</p>
-                <div class="links">
-                  <a class="btn rlabs" href="${REPORT_URL}/rlabs/index.html">Reporting Labs</a>
-                  <a class="btn html" href="${REPORT_URL}/html/index.html">Playwright HTML</a>
-                  <a class="btn allure" href="${REPORT_URL}/allure/index.html">Allure</a>
-                </div>
-              </div>
-            </div>
+          <body style="margin:0;padding:0;background:#f1f3f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f2937;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f6;padding:24px 12px;">
+          <tr><td align="center">
+            <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
+
+              <!-- Header -->
+              <tr><td style="background:${STATUS_COLOR};padding:20px 28px;border-radius:8px 8px 0 0;">
+                <div style="color:#ffffff;font-size:13px;font-weight:700;letter-spacing:1px;">${STATUS_TEXT}</div>
+                <div style="color:#ffffff;font-size:22px;font-weight:700;margin-top:4px;">Sharded Playwright Execution Result</div>
+                <div style="color:#ffffff;opacity:.9;font-size:13px;margin-top:6px;">QA &middot; ${{ inputs.shards }} shards &middot; ${{ github.ref_name }} &middot; Run ${{ github.run_id }} &middot; ${RUN_DATE}</div>
+              </td></tr>
+
+              <!-- Stat tiles -->
+              <tr><td style="padding:24px 20px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+                  <td width="20%" align="center" style="padding:4px;"><div style="border:1px solid #e5e7eb;border-radius:6px;padding:14px 4px;"><div style="font-size:26px;font-weight:700;color:#1f2937;">${TOTAL}</div><div style="font-size:12px;color:#6b7280;text-transform:uppercase;">Total</div></div></td>
+                  <td width="20%" align="center" style="padding:4px;"><div style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:6px;padding:14px 4px;"><div style="font-size:26px;font-weight:700;color:#15803d;">${PASSED}</div><div style="font-size:12px;color:#15803d;text-transform:uppercase;">Passed</div></div></td>
+                  <td width="20%" align="center" style="padding:4px;"><div style="border:1px solid #fecaca;background:#fef2f2;border-radius:6px;padding:14px 4px;"><div style="font-size:26px;font-weight:700;color:#b91c1c;">${FAILED}</div><div style="font-size:12px;color:#b91c1c;text-transform:uppercase;">Failed</div></div></td>
+                  <td width="20%" align="center" style="padding:4px;"><div style="border:1px solid #fde68a;background:#fffbeb;border-radius:6px;padding:14px 4px;"><div style="font-size:26px;font-weight:700;color:#b45309;">${FLAKY}</div><div style="font-size:12px;color:#b45309;text-transform:uppercase;">Flaky</div></div></td>
+                  <td width="20%" align="center" style="padding:4px;"><div style="border:1px solid #e5e7eb;background:#f9fafb;border-radius:6px;padding:14px 4px;"><div style="font-size:26px;font-weight:700;color:#6b7280;">${SKIPPED}</div><div style="font-size:12px;color:#6b7280;text-transform:uppercase;">Skipped</div></div></td>
+                </tr></table>
+              </td></tr>
+
+              <!-- Pass rate -->
+              <tr><td style="padding:8px 28px 20px;font-size:14px;color:#374151;">
+                Pass rate: <strong>${PASS_RATE}%</strong> (${PASSED} passed + ${FLAKY} flaky of ${EXECUTED} executed)
+              </td></tr>
+
+              <!-- Buttons -->
+              <tr><td style="padding:0 24px 8px;border-top:1px solid #e5e7eb;">
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr>
+                  <td style="padding:4px;"><a href="${REPORT_URL}/rlabs/index.html" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:6px;">Reporting Labs</a></td>
+                  <td style="padding:4px;"><a href="${REPORT_URL}/html/index.html" style="display:inline-block;background:#15803d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:6px;">Playwright HTML</a></td>
+                  <td style="padding:4px;"><a href="${REPORT_URL}/allure/index.html" style="display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:6px;">Allure</a></td>
+                </tr></table>
+              </td></tr>
+
+              <!-- Footer -->
+              <tr><td style="padding:12px 28px 24px;font-size:13px;">
+                <a href="${RUN_LINK}" style="color:#1d4ed8;text-decoration:none;">View workflow run on GitHub &rarr;</a>
+                <div style="color:#9ca3af;font-size:12px;margin-top:8px;">Reports may take 1&ndash;2 minutes to appear after the run finishes.</div>
+              </td></tr>
+
+            </table>
+          </td></tr>
+          </table>
           </body>
           </html>
           INDEXPAGE

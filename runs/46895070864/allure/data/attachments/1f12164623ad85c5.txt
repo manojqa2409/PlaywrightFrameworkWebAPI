@@ -1,0 +1,14 @@
+URL: https://gorest.co.in/public/v2/users/8726664
+Status: 200 Response: {
+  id: 8726664,
+  name: 'apiautomation',
+  email: 'apiautomation_1796219224310@gmail.com',
+  gender: 'male',
+  status: 'active'
+}
+Content-Type: application/json; charset=utf-8
+Response Body: {"id":8726664,"name":"apiautomation","email":"apiautomation_1796219224310@gmail.com","gender":"male","status":"active"}
+URL: https://gorest.co.in/public/v2/users/8726664
+Status: 404 Response: { message: 'Resource not found' }
+Content-Type: application/json; charset=utf-8
+Response Body: {"message":"Resource not found"}

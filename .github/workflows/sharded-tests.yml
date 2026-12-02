@@ -182,7 +182,7 @@ jobs:
 
   publish-reports:
     name: Publish Reports to GitHub Pages
-    needs: merge-reports
+    needs: [test, merge-reports]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -242,9 +242,9 @@ jobs:
               <div class="card">
                 <p class="result">${SUMMARY}</p>
                 <div class="links">
-                  <a class="btn rlabs" href="rlabs/index.html">Reporting Labs</a>
-                  <a class="btn html" href="html/index.html">Playwright HTML</a>
-                  <a class="btn allure" href="allure/index.html">Allure</a>
+                  <a class="btn rlabs" href="${REPORT_URL}/rlabs/index.html">Reporting Labs</a>
+                  <a class="btn html" href="${REPORT_URL}/html/index.html">Playwright HTML</a>
+                  <a class="btn allure" href="${REPORT_URL}/allure/index.html">Allure</a>
                 </div>
               </div>
             </div>
@@ -274,3 +274,27 @@ jobs:
             echo ""
             echo "_GitHub Pages takes a minute or two to update after the deploy._"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Determine overall status
+        id: status
+        if: always()
+        run: |
+          if [ "${{ needs.test.result }}" = "success" ]; then
+            echo "overall=✅ PASSED" >> "$GITHUB_OUTPUT"
+          else
+            echo "overall=❌ FAILED (${{ needs.test.result }})" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send Email with Dashboard
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtpout.secureserver.net
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: "🎭 Automation-->CI/CD Pipeline with Sharding Option [QA · ${{ inputs.shards }} shards] — ${{ steps.status.outputs.overall }} — ${{ github.ref_name }}"
+          to: manojqa2409@gmail.com,manojqa12@gmail.com,info@perfectus.in
+          from: "CI Bot <${{ secrets.EMAIL_USERNAME }}>"
+          html_body: file://${{ env.RUN_DIR }}/index.html
